@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>বাংলা ব্যাকরণ</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+      margin: 0;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .quiz-box {
+      max-width: 800px;
+      background: #fff;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      color: #00796b;
+      text-align: center;
+      font-size: 32px;
+    }
+
+    .question {
+      font-size: 26px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .options button {
+      display: block;
+      margin: 6px 0;
+      padding: 18px;
+      background-color: #4caf50;
+      color: black;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 22px;
+    }
+
+    .options button:hover {
+      background-color: #388e3c;
+    }
+
+    #nextBtn, #submitBtn {
+      margin-top: 15px;
+      padding: 12px 24px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      font-size: 20px;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: right;
+      font-size: 22px;
+    }
+
+    #result {
+      font-size: 22px;
+      margin-top: 30px;
+    }
+
+    .single-question {
+      margin-bottom: 30px;
+      padding-bottom: 40px;
+    }
+
+    .correct {
+      background-color: #4caf50 !important;
+    }
+
+    .wrong {
+      background-color: #f44336 !important;
+    }
+
+    .answered-mark {
+      color: #00796b;
+      font-size: 18px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h2>বাংলা ব্যাকরণ</h2>
+    <div id="timer">সময়: ১০:০০</div>
+    <div id="questionText"></div>
+    <div id="optionsBox"></div>
+    <button id="nextBtn">পরবর্তী পেইজ</button>
+    <button id="submitBtn">Submit</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quiz =[
+  {q: "পৃথিবীর প্রথম গণনাযন্ত্রের নাম কী?", o: ["অ্যাবাকাস", "ক্যালকুলেটর", "ট্যালি স্টিক", "ডিফারেন্স ইঞ্জিন"], a: "অ্যাবাকাস"},
+  {q: "কম্পিউটারের আবিষ্কারক কে?", o: ["চার্লস ব্যাবেজ", "অ্যালান টুরিং", "হাওয়ার্ড অ্যাইকিন", "জন ভন নিউম্যান"], a: "হাওয়ার্ড অ্যাইকিন"},
+  {q: "কম্পিউটারের জনক হিসেবে কাকে বলা হয়?", o: ["অ্যালান টুরিং", "চার্লস ব্যাবেজ", "হাওয়ার্ড অ্যাইকিন", "জন ভন নিউম্যান"], a: "চার্লস ব্যাবেজ"},
+  {q: "চার্লস ব্যাবেজ কোন বিশ্ববিদ্যালয়ের অধ্যাপক ছিলেন?", o: ["অক্সফোর্ড", "ক্যামব্রিজ", "হার্ভার্ড", "স্ট্যানফোর্ড"], a: "ক্যামব্রিজ"},
+  {q: "প্রোগ্রাম থেকে কপি করা ডেটা কোথায় সংরক্ষিত থাকে?", o: ["হার্ডডিস্ক", "ক্লিপবোর্ড", "র‍্যাম", "ক্যাশ মেমরি"], a: "ক্লিপবোর্ড"},
+  {q: "প্রথম কম্পিউটার প্রোগ্রামার কে ছিলেন?", o: ["গ্রেস হপার", "অ্যাডা অগাস্টা", "চার্লস ব্যাবেজ", "অ্যালান টুরিং"], a: "অ্যাডা অগাস্টা"},
+  {q: "অ্যাডা অগাস্টা কার কন্যা ছিলেন?", o: ["শেক্সপিয়ার", "লর্ড বায়রন", "ডারউইন", "নিউটন"], a: "লর্ড বায়রন"},
+  {q: "কম্পিউটার সফ্টওয়্যার জগতে নামকরা প্রতিষ্ঠান কোনটি?", o: ["গুগল", "আইবিএম", "মাইক্রোসফট", "অ্যাপল"], a: "মাইক্রোসফট"},
+  {q: "i-Pad কোন ধরনের কম্পিউটার?", o: ["ল্যাপটপ", "ডেস্কটপ", "ট্যাবলেট কম্পিউটার", "সুপারকম্পিউটার"], a: "ট্যাবলেট কম্পিউটার"},
+  {q: "বাংলাদেশে প্রথম ব্যবহৃত বাংলা ফন্ট কোনটি?", o: ["সুতপা", "অভ্র", "একুশে", "সোলাইমানলিপি"], a: "একুশে"},
+  {q: "বিজয় কী বোর্ডের আবিষ্কারক কে?", o: ["মেহেদী হাসান", "মোস্তাফা জব্বার", "তপন মাহমুদ", "মাহমুদুল হাসান"], a: "মোস্তাফা জব্বার"},
+  {q: "অভ্র কী বোর্ডের আবিষ্কারক কে?", o: ["মোস্তাফা জব্বার", "মেহেদী হাসান", "আবু তাহের", "সাইফুল ইসলাম"], a: "মেহেদী হাসান"},
+  {q: "মুদ্রিত লেখা সরাসরি Input নেয়ার প্রযুক্তি কী?", o: ["OCR", "OMR", "MICR", "Barcode"], a: "OCR"},
+  {q: "কম্পিউটারের স্থায়ী স্মৃতি শক্তি কোনটি?", o: ["RAM", "ROM", "Cache", "SSD"], a: "ROM"},
+  {q: "বর্তমান সময়ের সবচেয়ে জনপ্রিয় স্প্রেডশিট প্রোগ্রাম কোনটি?", o: ["LibreOffice Calc", "Google Sheets", "Microsoft Excel", "Lotus 123"], a: "Microsoft Excel"},
+  {q: "কোনটি Input Device নয়?", o: ["কীবোর্ড", "মাউস", "মনিটর", "স্ক্যানার"], a: "মনিটর"},
+  {q: "কোনটি Output Device?", o: ["প্রিন্টার", "কীবোর্ড", "মাউস", "স্ক্যানার"], a: "প্রিন্টার"},
+  {q: "কোনটি Input-Output Device?", o: ["মনিটর", "মডেম", "মাউস", "প্রিন্টার"], a: "মডেম"},
+  {q: "OCR এর পূর্ণরূপ কী?", o: ["Optical Character Recognition", "Optical Code Reader", "Online Character Reader", "Output Code Recognition"], a: "Optical Character Recognition"},
+  {q: "OMR এর পূর্ণরূপ কী?", o: ["Optical Mark Reader", "Optical Machine Recognition", "Output Mark Reader", "Optical Media Recorder"], a: "Optical Mark Reader"},
+  {q: "MICR এর পূর্ণরূপ কী?", o: ["Magnetic Ink Character Recognition", "Magnetic Input Code Reader", "Machine Input Code Recognition", "Magnetic Internet Character Reader"], a: "Magnetic Ink Character Recognition"},
+  {q: "বারকোড পড়ার জন্য কোন ডিভাইস ব্যবহার হয়?", o: ["স্ক্যানার", "বারকোড রিডার", "OCR", "OMR"], a: "বারকোড রিডার"},
+  {q: "মাইক্রোফোন কোন ডিভাইস?", o: ["Input", "Output", "Both", "Storage"], a: "Input"},
+  {q: "স্পিকার কোন ডিভাইস?", o: ["Input", "Output", "Both", "Storage"], a: "Output"},
+  {q: "টাচস্ক্রিন কোন ডিভাইস?", o: ["Input", "Output", "Input-Output", "Storage"], a: "Input-Output"},
+  {q: "কম্পিউটারের ক্যাশ মেমোরি কোথায় থাকে?", o: ["CPU", "ROM", "HDD", "DVD"], a: "CPU"},
+  {q: "RAM এর বৈশিষ্ট্য কী?", o: ["স্থায়ী", "অস্থায়ী", "স্থায়ী কিন্তু ধীরগতি", "শুধু পড়া যায়"], a: "অস্থায়ী"},
+  {q: "ROM এর বৈশিষ্ট্য কী?", o: ["শুধু পড়া যায়", "শুধু লেখা যায়", "স্থায়ী নয়", "ক্যাশ মেমরি"], a: "শুধু পড়া যায়"},
+  {q: "হার্ডডিস্ক কী ধরনের মেমরি?", o: ["Primary", "Secondary", "Cache", "Virtual"], a: "Secondary"},
+  {q: "সেন্সর কোন ডিভাইস?", o: ["Input", "Output", "Both", "Storage"], a: "Input"},
+  {q: "হেডফোন কোন ডিভাইস?", o: ["Input", "Output", "Input-Output", "Storage"], a: "Output"},
+  {q: "প্লটার কোন ডিভাইস?", o: ["Input", "Output", "Input-Output", "Storage"], a: "Output"},
+  {q: "ডিজিটাল ক্যামেরা কোন ধরনের ডিভাইস?", o: ["Input", "Output", "Input-Output", "Storage"], a: "Input-Output"},
+  {q: "সিডি/ডিভিডি কোন ধরনের ডিভাইস?", o: ["Input", "Output", "Input-Output", "Cache"], a: "Input-Output"},
+  {q: "প্রথম সার্চ ইঞ্জিনের একটি উদাহরণ কী?", o: ["পিপীলিকা", "ইয়াহু", "গুগল", "চরকি"], a: "ইয়াহু"},
+  {q: "বাংলাদেশে তৈরি সার্চ ইঞ্জিন কোনটি?", o: ["গুগল", "বিং", "পিপীলিকা", "আস্ক"], a: "পিপীলিকা"},
+  {q: "চরকি কী?", o: ["সোশ্যাল মিডিয়া", "সার্চ ইঞ্জিন", "অপারেটিং সিস্টেম", "ব্রাউজার"], a: "সার্চ ইঞ্জিন"},
+  {q: "ইয়াহু কোন ধরনের ওয়েবসাইট?", o: ["সোশ্যাল মিডিয়া", "সার্চ ইঞ্জিন", "অনলাইন শপ", "ক্লাউড স্টোরেজ"], a: "সার্চ ইঞ্জিন"},
+  {q: "গুগল কোন ক্যাটাগরির উদাহরণ?", o: ["সোশ্যাল মিডিয়া", "সার্চ ইঞ্জিন", "অপারেটিং সিস্টেম", "ইমেইল সার্ভার"], a: "সার্চ ইঞ্জিন"},
+  {q: "ইনপুট ডিভাইসের উদাহরণ কোনটি?", o: ["প্রিন্টার", "মাউস", "মনিটর", "স্পিকার"], a: "মাউস"},
+  {q: "আউটপুট ডিভাইসের উদাহরণ কোনটি?", o: ["কীবোর্ড", "স্ক্যানার", "স্পিকার", "মাউস"], a: "স্পিকার"},
+  {q: "মডেম কোন শ্রেণির ডিভাইস?", o: ["Input", "Output", "Input-Output", "Storage"], a: "Input-Output"},
+  {q: "OCR মূলত কী কাজে ব্যবহৃত হয়?", o: ["মুদ্রিত লেখা চিনতে", "হাতের লেখা চিনতে", "ছবি সম্পাদনা করতে", "ভিডিও চালাতে"], a: "মুদ্রিত লেখা চিনতে"},
+  {q: "কম্পিউটারের ক্যাশ মেমরি কোন মেমরির অংশ?", o: ["প্রসেসর", "হার্ডডিস্ক", "ROM", "পেনড্রাইভ"], a: "প্রসেসর"},
+  {q: "Google হলো সবচেয়ে জনপ্রিয় কোনটি?", o: ["সোশ্যাল মিডিয়া", "সার্চ ইঞ্জিন", "ই-কমার্স", "ব্রাউজার"], a: "সার্চ ইঞ্জিন"},
+  {q: "Google এর প্রতিষ্ঠাতা কারা?", o: ["ল্যারি পেইজ ও সের্জেই ব্রিন", "বিল গেটস ও পল অ্যালেন", "স্টিভ জবস ও স্টিভ ওজনিয়াক", "চ্যাড হারলি ও জাভেদ করিম"], a: "ল্যারি পেইজ ও সের্জেই ব্রিন"},
+  {q: "ইউটিউবের জনক কারা?", o: ["ল্যারি পেইজ ও ব্রিন", "চ্যাড হারলি, স্টিভ চ্যান ও জাভেদ করিম", "স্টিভ জবস ও ওজনিয়াক", "বিল গেটস ও পল অ্যালেন"], a: "চ্যাড হারলি, স্টিভ চ্যান ও জাভেদ করিম"},
+  {q: "ইউটিউব কবে প্রতিষ্ঠিত হয়?", o: ["২০০৩", "২০০৪", "২০০৫", "২০০৬"], a: "২০০৫"},
+  {q: "Firefox কী?", o: ["সার্চ ইঞ্জিন", "অপারেটিং সিস্টেম", "ব্রাউজার", "প্রসেসর"], a: "অপারেটিং সিস্টেম"},
+  {q: "বাংলার প্রথম সামাজিক যোগাযোগ মাধ্যম কোনটি?", o: ["ফেসবুক", "বেশতো", "পিপীলিকা", "চরকি"], a: "বেশতো"},
+  {q: "বাংলাদেশে মোবাইল অপারেটরদের জোটের নাম কী?", o: ["বিটিআরসি", "অ্যামটব", "গ্রামীণফোন", "বঙ্গ"], a: "অ্যামটব"},
+  {q: "বিশ্বের সবচেয়ে বড় স্মার্টফোন কোম্পানি কোনটি?", o: ["অ্যাপল", "স্যামসাং", "শাওমি", "নোকিয়া"], a: "স্যামসাং"},
+  {q: "নোকিয়া ও লিঙ্কড-ইন কিনে নেয় কোন প্রতিষ্ঠান?", o: ["গুগল", "অ্যাপল", "মাইক্রোসফট", "অ্যামাজন"], a: "মাইক্রোসফট"},
+  {q: "সিবিট এক্সপো কোন দেশে অনুষ্ঠিত হয়?", o: ["আমেরিকা", "জার্মানি", "চীন", "জাপান"], a: "জার্মানি"},
+  {q: "সিবিট এক্সপো কোন শহরে হয়?", o: ["বার্লিন", "হ্যানোভার", "মিউনিখ", "হামবুর্গ"], a: "হ্যানোভার"},
+  {q: "আলীবাবা ডটকমের প্রতিষ্ঠাতা কে?", o: ["জ্যাকমা", "ল্যারি পেইজ", "বিল গেটস", "সুন্দর পিচাই"], a: "জ্যাকমা"},
+  {q: "আলীবাবা ডটকম কবে প্রতিষ্ঠিত হয়?", o: ["১৯৯৫", "১৯৯৭", "১৯৯৯", "২০০০"], a: "১৯৯৯"},
+  {q: "বিশ্বের প্রথম যে দেশে 'সেলফি' জনপ্রিয় হয়?", o: ["আমেরিকা", "অস্ট্রেলিয়া", "চীন", "জাপান"], a: "অস্ট্রেলিয়া"},
+  {q: "অপটিক্যাল ফাইবার কোন মাধ্যমে কাজ করে?", o: ["তরঙ্গ", "আলোর পালস", "চৌম্বক ক্ষেত্র", "বেতার"], a: "আলোর পালস"},
+  {q: "ই-মেইল গ্রহণের জন্য ব্যবহৃত প্রটোকল কী?", o: ["SMTP", "POP3", "TCP/IP", "HTTP"], a: "POP3"},
+  {q: "ই-মেইল প্রেরণের জন্য ব্যবহৃত প্রটোকল কী?", o: ["POP3", "SMTP", "TCP/IP", "IMAP"], a: "SMTP"},
+  {q: "মাইক্রোসফটের প্রথম প্রোগ্রাম কী?", o: ["Windows", "Excel", "MS DOS", "Word"], a: "MS DOS"},
+  {q: "কম্পিউটার নেটওয়ার্কে OST মডেলের স্তর কতটি?", o: ["৫", "৬", "৭", "৮"], a: "৭"},
+  {q: "ইন্টারনেট সংযোগে কোন প্রটোকল বেশি ব্যবহৃত হয়?", o: ["HTTP", "TCP/IP", "POP3", "SMTP"], a: "TCP/IP"},
+  {q: "ই-মেইল ঠিকানায় কোন চিহ্ন অবশ্যই থাকে?", o: ["#", "@", "$", "&"], a: "@"},
+  {q: "Amazon.com কবে প্রতিষ্ঠিত হয়?", o: ["১৯৯২", "১৯৯৪", "১৯৯৬", "১৯৯৯"], a: "১৯৯৪"},
+  {q: "EDSAC কম্পিউটারে কোন মেমোরি ব্যবহৃত হতো?", o: ["Magnetic Tape", "Mercury Delay Lines", "RAM", "ROM"], a: "Mercury Delay Lines"},
+  {q: "CPU এর যে অংশ গাণিতিক কাজ করে তাকে কী বলে?", o: ["Control Unit", "ALU", "Register", "Cache"], a: "ALU"},
+  {q: "অ্যান্ড্রয়েডের নির্মাতা কে?", o: ["অ্যাপল", "গুগল", "স্যামসাং", "আইবিএম"], a: "গুগল"},
+  {q: "অ্যান্ড্রয়েড কোন কার্নেল নির্ভর?", o: ["Unix", "Linux", "Windows", "MS DOS"], a: "Linux"},
+  {q: "অ্যান্ড্রয়েড প্রধানত কোন ডিভাইসের জন্য তৈরি?", o: ["ডেস্কটপ", "সুপার কম্পিউটার", "টাচস্ক্রিন মোবাইল", "ল্যাপটপ"], a: "টাচস্ক্রিন মোবাইল"},
+  {q: "iOS কোন কোম্পানি বাজারজাত করে?", o: ["স্যামসাং", "অ্যাপল", "মাইক্রোসফট", "নোকিয়া"], a: "অ্যাপল"},
+  {q: "TCP দিয়ে কী বোঝানো হয়?", o: ["প্রোটোকল", "ডিভাইস", "প্রসেসর", "সফটওয়্যার"], a: "প্রোটোকল"},
+  {q: "ROM কেমন ধরনের মেমরি?", o: ["Volatile", "Non-volatile", "Virtual", "Cache"], a: "Non-volatile"},
+  {q: "Machine Language কাকে বলে?", o: ["উচ্চস্তরের ভাষা", "নিম্নস্তরের ভাষা", "মধ্যম স্তরের ভাষা", "চতুর্থ প্রজন্মের ভাষা"], a: "নিম্নস্তরের ভাষা"},
+  {q: "Assembly Language কোন স্তরের ভাষা?", o: ["উচ্চস্তরের", "নিম্নস্তরের", "চতুর্থ প্রজন্মের", "পঞ্চম প্রজন্মের"], a: "নিম্নস্তরের"},
+  {q: "C, C++, Java কোন ধরনের ভাষা?", o: ["প্রথম প্রজন্ম", "দ্বিতীয় প্রজন্ম", "তৃতীয় প্রজন্ম", "চতুর্থ প্রজন্ম"], a: "তৃতীয় প্রজন্ম"},
+  {q: "১০২৪ ব্রন্টোবাইট = কত জিওপবাইট?", o: ["১", "২", "৫", "১০"], a: "১"},
+  {q: "Wi-Fi কোন স্ট্যান্ডার্ডের উপর ভিত্তি করে কাজ করে?", o: ["IEEE 802.11", "IEEE 802.15", "IEEE 802.3", "IEEE 802.9"], a: "IEEE 802.11"},
+  {q: "টিভি রিমোট কন্ট্রোলে কোন প্রযুক্তি ব্যবহৃত হয়?", o: ["Bluetooth", "Infrared", "Wi-Fi", "Laser"], a: "Infrared"},
+  {q: "8086 মাইক্রোপ্রসেসর কত বিটের?", o: ["৮", "১৬", "৩২", "৬৪"], a: "১৬"},
+  {q: "Oracle কী?", o: ["অপারেটিং সিস্টেম", "প্রসেসর", "ডাটাবেজ ল্যাঙ্গুয়েজ", "প্রিন্টার"], a: "ডাটাবেজ ল্যাঙ্গুয়েজ"},
+  {q: "কম্পিউটারের প্রাইমারি মেমোরি কী?", o: ["ROM", "RAM", "Cache", "Flash"], a: "RAM"},
+  {q: "RAM কেমন মেমোরি?", o: ["Volatile", "Non-volatile", "Cache", "Virtual"], a: "Volatile"},
+  {q: "CPU এর মূল মেমোরি কোন পদার্থ দিয়ে তৈরি?", o: ["প্লাস্টিক", "সিলিকন", "কপার", "অ্যালুমিনিয়াম"], a: "সিলিকন"},
+  {q: "কম্পিউটার মেমোরি থেকে ডাটা উত্তোলনের পদ্ধতি কী?", o: ["Write", "Read", "Copy", "Paste"], a: "Read"},
+  {q: "MICR এর পূর্ণরূপ কী?", o: ["Magnetic Ink Character Recognition", "Machine Input Code Reader", "Micro Internet Character Recognition", "Magnetic Information Code Reader"], a: "Magnetic Ink Character Recognition"},
+  {q: "টুইটার কবে তৈরি হয়?", o: ["২০০৪", "২০০৫", "২০০৬", "২০০৭"], a: "২০০৬"},
+  {q: "অ্যান্ড্রয়েড কী ধরনের প্ল্যাটফর্ম?", o: ["Closed Source", "Open Source", "Proprietary", "Paid"], a: "Open Source"},
+  {q: "4G এর অতিরিক্ত বৈশিষ্ট্য কী?", o: ["ব্রডব্যান্ড ইন্টারনেট সেবা", "শুধু ভয়েস কল", "শুধু এসএমএস", "অ্যানালগ কল"], a: "ব্রডব্যান্ড ইন্টারনেট সেবা"},
+  {q: "Oracle Corporation এর প্রতিষ্ঠাতা কে?", o: ["জ্যাকমা", "ল্যারি পেইজ", "Lawrence J. Ellison", "স্টিভ জবস"], a: "Lawrence J. Ellison"},
+  {q: "মডেমে কী থাকে?", o: ["শুধু মডুলেটর", "শুধু ডিমডুলেটর", "মডুলেটর ও ডিমডুলেটর উভয়ই", "প্রসেসর"], a: "মডুলেটর ও ডিমডুলেটর"},
+  {q: "কম্পিউটার ভাইরাস কী?", o: ["হার্ডওয়্যার", "একটি ক্ষতিকারক প্রোগ্রাম", "ডাটাবেস", "ড্রাইভার"], a: "একটি ক্ষতিকারক প্রোগ্রাম"},
+  {q: "ম্যালিসা, Bad Boy, I Love you, ক্রিপ্টোলকার, নিমডা, ট্রোজান, শোবিজ — এরা কী?", o: ["অ্যান্টিভাইরাস", "অপারেটিং সিস্টেম", "ভাইরাস", "সফটওয়্যার"], a: "ভাইরাস"},
+  {q: "আভাস্ট, পানডা, নর্টন, ম্যাকাফি — এরা কী?", o: ["অ্যান্টিভাইরাস", "ভাইরাস", "সার্চ ইঞ্জিন", "অ্যাপ্লিকেশন সফটওয়্যার"], a: "অ্যান্টিভাইরাস"},
+  {q: "তারবিহীন দ্রুতগতির ইন্টারনেট সংযোগের জন্য উপযোগী কোনটি?", o: ["ওয়াইম্যাক্স", "ব্লুটুথ", "ইনফ্রারেড", "USB"], a: "ওয়াইম্যাক্স"},
+  {q: "কম্পিউটার-টু-কম্পিউটারের তথ্য আদান-প্রদানের প্রযুক্তি কী?", o: ["ইন্টারনেট", "ওয়াইফাই", "ব্লুটুথ", "ওয়ান"], a: "ইন্টারনেট"},
+  {q: "টেপ রেকর্ডার ও কম্পিউটারের স্মৃতির ফিতায় ব্যবহৃত হয়—", o: ["অপটিক্যাল ডিস্ক", "স্থায়ী চুম্বক", "ট্রানজিস্টর", "IC"], a: "স্থায়ী চুম্বক"},
+  {q: "বিশ্বে ল্যাপটপ কম্পিউটার প্রবর্তন করে কোন কোম্পানি?", o: ["এপসন", "IBM", "HP", "Dell"], a: "এপসন"},
+  {q: "ল্যাপটপ হলো—", o: ["সুপার কম্পিউটার", "মিনি কম্পিউটার", "ছোট কম্পিউটার", "মেইনফ্রেম"], a: "ছোট কম্পিউটার"},
+  {q: "কম্পিউটারের যা নেই?", o: ["প্রসেসর", "নিজস্ব বুদ্ধি বিবেচনা", "স্মৃতি", "সফটওয়্যার"], a: "নিজস্ব বুদ্ধি বিবেচনা"},
+  {q: "কম্পিউটার সফটওয়্যারের জগতে নামকরা প্রতিষ্ঠান—", o: ["ইন্টেল", "মাইক্রোসফট", "IBM", "অ্যাপল"], a: "মাইক্রোসফট"},
+  {q: "সফটওয়্যার বলতে কী বোঝায়?", o: ["যন্ত্রাংশ", "অপারেটিং সিস্টেম", "প্রোগ্রাম বা কর্ম", "ডাটাবেজ"], a: "প্রোগ্রাম বা কর্ম"},
+  {q: "কম্পিউটারের প্রথম প্রোগ্রামিং ভাষা—", o: ["BASIC", "FORTRAN", "C", "Pascal"], a: "FORTRAN"},
+  {q: "একটি e-mail পাঠানো সমতুল্য কী?", o: ["ফোন করা", "চিঠি লেখা", "বার্তা পাঠানো", "ফ্যাক্স পাঠানো"], a: "চিঠি লেখা"},
+  {q: "প্রথম প্রজন্মের প্রথম কম্পিউটার—", o: ["ENIAC", "UNIVAC-1", "Mark-1", "PDP-1"], a: "UNIVAC-1"},
+  {q: "ইন্টারপ্রেটার হলো—", o: ["হার্ডওয়্যার", "অনুবাদক প্রোগ্রাম", "কম্পিউটার ভাইরাস", "সফটওয়্যার ভাষা"], a: "অনুবাদক প্রোগ্রাম"},
+  {q: "ইউটিলিটি সফটওয়্যারের উদাহরণ হলো—", o: ["MS Word", "অ্যান্টিভাইরাস", "Linux", "MS Excel"], a: "অ্যান্টিভাইরাস"},
+  {q: "বাংলাদেশের প্রথম যে ব্যাংক কম্পিউটার স্থাপন করে—", o: ["ইউনাইটেড ব্যাংক", "সোনালী ব্যাংক", "ডাচ্-বাংলা ব্যাংক", "রূপালী ব্যাংক"], a: "ইউনাইটেড ব্যাংক"},
+  {q: "বাংলাদেশের প্রথম কম্পিউটার বর্তমানে সংরক্ষিত আছে কোথায়?", o: ["ঢাকা বিশ্ববিদ্যালয়", "জাতীয় বিজ্ঞান ও প্রযুক্তি জাদুঘর", "বুয়েট", "বঙ্গবন্ধু বিজ্ঞান জাদুঘর"], a: "জাতীয় বিজ্ঞান ও প্রযুক্তি জাদুঘর"},
+  {q: "‘মাইক্রোসফট উইন্ডোজ’ এর সর্বশেষ ভার্সন কোনটি?", o: ["উইন্ডোজ ৭", "উইন্ডোজ ১০", "উইন্ডোজ ১১", "উইন্ডোজ XP"], a: "উইন্ডোজ-১১"},
+  {q: "Spread Sheet প্রোগ্রামের কাজ কী?", o: ["ডকুমেন্ট লেখা", "হিসাব নিকাশ", "গান বাজানো", "ডাটাবেজ ব্যবস্থাপনা"], a: "হিসাব নিকাশ"},
+  {q: "সামাজিক অন্তর্জাল (Social Network) কোনটি?", o: ["Google", "Yahoo", "Facebook", "MS Word"], a: "Facebook"},
+  {q: "MS Excel এ সঠিকভাবে লেখা ফর্মুলা কোনটি?", o: ["sum(C9-C12)", "= sum (C 9: C 12)", "sum(C9 to C12)", "add(C9:C12)"], a: "= sum (C 9: C 12)"},
+  {q: "বিশ্বের প্রথম পূর্ণাঙ্গ ইলেকট্রনিক কম্পিউটার—", o: ["UNIVAC", "ENIAC", "PDP-1", "Mark-1"], a: "ENIAC"},
+  {q: "IBM মাইক্রোকম্পিউটার বাজারে ছাড়ে—", o: ["১৯৭৫ সালে", "১৯৮১ সালে", "১৯৯০ সালে", "২০০০ সালে"], a: "১৯৮১ সালে"},
+  {q: "Computer Generation বা প্রজন্ম বলতে কী বোঝায়?", o: ["প্রসেসরের নাম", "প্রযুক্তিগত বিবর্তন", "সফটওয়্যারের ধরণ", "কম্পিউটারের গতি"], a: "প্রযুক্তিগত বিবর্তন"},
+  {q: "আধুনিক কম্পিউটারের জনক কে?", o: ["চার্লস ব্যাবেজ", "অ্যালান টুরিং", "জন ভন নিউম্যান", "বিল গেটস"], a: "চার্লস ব্যাবেজ"},
+  {q: "আধুনিক কম্পিউটারের দ্রুত অগ্রগতির মূল প্রযুক্তি—", o: ["ট্রানজিস্টর", "ইন্ট্রিগ্রেটেড সার্কিট", "মাইক্রোপ্রসেসর", "ক্লাউড"], a: "ইন্ট্রিগ্রেটেড সার্কিট"},
+  {q: "প্রথম মিনি কম্পিউটারের নাম—", o: ["UNIVAC-1", "Mark-1", "PDP-1", "ENIAC"], a: "PDP-1"},
+  {q: "প্রথম Digital Computer এর নাম—", o: ["Mark-1", "ENIAC", "UNIVAC", "PDP-1"], a: "Mark-1"},
+  {q: "Mini Computer এর জন্মদাতা কে?", o: ["চার্লস ব্যাবেজ", "কেনেথ এইচ ওলসেন", "জন ভন নিউম্যান", "বিল গেটস"], a: "কেনেথ এইচ ওলসেন"},
+  {q: "IBM কোম্পানিকে কী বলা হয়?", o: ["বিগ টেক", "বিগ ব্লু", "বিগ মেশিন", "বিগ কোড"], a: "বিগ ব্লু"},
+  {q: "বিশ্বের প্রথম ও একমাত্র কম্পিউটার জাদুঘর কোথায়?", o: ["যুক্তরাষ্ট্রের আটলান্টা", "জার্মানি", "জাপান", "ইংল্যান্ড"], a: "যুক্তরাষ্ট্রের আটলান্টা"},
+  {q: "ট্রানজিস্টর আবিষ্কার হয় কত সালে?", o: ["১৯৩৮", "১৯৪৮", "১৯৫৮", "১৯৬৮"], a: "১৯৪৮"},
+  {q: "IC কে আবিষ্কার করেন?", o: ["বিল গেটস", "স্টিভ জবস", "জ্যাক কেলবি ও রবার্ট নয়েস", "ডেনিস রিচি"], a: "জ্যাক কেলবি ও রবার্ট নয়েস"},
+  {q: "বিশ্বের প্রথম বাণিজ্যিক মাইক্রোপ্রসেসর কোনটি?", o: ["Pentium", "Intel 8086", "Intel 4004", "AMD 64"], a: "Intel 4004"},
+  {q: "মাইক্রো কম্পিউটারের জনক কে?", o: ["এইচ. এডওয়ার্ড রবার্ট", "চার্লস ব্যাবেজ", "বিল গেটস", "অ্যালান টুরিং"], a: "এইচ. এডওয়ার্ড রবার্ট"},
+  {q: "UNIX কোন ধরণের সফটওয়্যার?", o: ["অ্যাপ্লিকেশন সফটওয়্যার", "সিস্টেম সফটওয়্যার", "ইউটিলিটি সফটওয়্যার", "অ্যান্টিভাইরাস"], a: "সিস্টেম সফটওয়্যার"},
+  {q: "Windows হলো—", o: ["হার্ডওয়্যার", "অপারেটিং সিস্টেম", "অ্যান্টিভাইরাস", "ডাটাবেজ"], a: "অপারেটিং সিস্টেম"},
+  {q: "C++ কে তৈরি করেছিলেন?", o: ["ব্রায়ান কার্নিঘান", "বিয়র্ন স্ট্রসট্রুপ", "ডেনিস রিচি", "বিল গেটস"], a: "বিয়র্ন স্ট্রসট্রুপ"},
+  {q: "Python প্রোগ্রামিং ভাষার জনক কে?", o: ["বিল গেটস", "গুইডো ভ্যান রসাম", "ডেনিস রিচি", "স্টিভ জবস"], a: "গুইডো ভ্যান রসাম"},
+  {q: "HTML এর পূর্ণরূপ কী?", o: ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlink Markup Language", "Hyper Tool Machine Language"], a: "Hyper Text Markup Language"},
+  {q: "ওয়েব ব্রাউজারের উদাহরণ কোনটি?", o: ["MS Word", "Google Chrome", "Photoshop", "Oracle"], a: "Google Chrome"},
+  {q: "IP এর পূর্ণরূপ কী?", o: ["Internet Provider", "Internet Protocol", "Internal Program", "Information Process"], a: "Internet Protocol"},
+  {q: "URL এর পূর্ণরূপ কী?", o: ["Uniform Resource Locator", "Universal Reference Link", "User Resource Locator", "Universal Resource Link"], a: "Uniform Resource Locator"},
+  {q: "LAN এর পূর্ণরূপ কী?", o: ["Large Area Network", "Local Area Network", "Logical Access Network", "Local Access Node"], a: "Local Area Network"},
+  {q: "Wi-Fi এর পূর্ণরূপ কী?", o: ["Wireless Fidelity", "Wide File", "Wireless File", "Wide Fidelity"], a: "Wireless Fidelity"},
+  {q: "Bluetooth আবিষ্কার হয়েছিল কোন দেশে?", o: ["আমেরিকা", "সুইডেন", "জার্মানি", "জাপান"], a: "সুইডেন"},
+  {q: "কোনটি প্রোগ্রামিং ভাষা?", o: ["Oracle", "Pascal", "Windows", "Linux"], a: "Pascal"},
+  {q: "কম্পিউটারের মস্তিষ্ক বলা হয়—", o: ["RAM", "ROM", "CPU", "Hard Disk"], a: "CPU"},
+  {q: "RAM এর কাজ কী?", o: ["স্থায়ীভাবে ডাটা সংরক্ষণ", "অস্থায়ীভাবে ডাটা সংরক্ষণ", "প্রসেসর তৈরি", "সফটওয়্যার ইনস্টল"], a: "অস্থায়ীভাবে ডাটা সংরক্ষণ"},
+  {q: "ROM হলো—", o: ["Read Only Memory", "Random Only Memory", "Read On Memory", "Rapid Only Memory"], a: "Read Only Memory"}
+    ];
+
+    let page = 0;
+    const questionsPerPage = 25;
+    const userAnswers = [];
+    const correctAnswers = [];
+
+    const qText = document.getElementById('questionText');
+    const oBox = document.getElementById('optionsBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const timerDiv = document.getElementById('timer');
+
+    let totalTime = 600;
+    const totalTimer = setInterval(() => {
+      totalTime--;
+      const minutes = Math.floor(totalTime / 60);
+      const seconds = totalTime % 60;
+      timerDiv.innerText = `সময়: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (totalTime <= 0) {
+        clearInterval(totalTimer);
+        showFinalResult();
+      }
+    }, 1000);
+
+    let currentSelections = [];
+
+    function showPage() {
+      qText.innerHTML = "";
+      oBox.innerHTML = "";
+      currentSelections = [];
+
+      const start = page * questionsPerPage;
+      const end = Math.min(start + questionsPerPage, quiz.length);
+
+      for (let i = start; i < end; i++) {
+        const q = quiz[i];
+        const shuffled = [...q.o].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.classList.add('single-question');
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.q}</div>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.classList.add('options');
+
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerText = opt;
+          btn.onclick = () => {
+            currentSelections[i - start] = opt;
+            Array.from(optDiv.children).forEach(b => {
+              b.disabled = true;
+              if (b.innerText === q.a) b.classList.add("correct");
+              else if (b.innerText === opt) b.classList.add("wrong");
+            });
+
+            const answered = document.createElement("div");
+            answered.className = "answered-mark";
+            answered.innerText = "✔ উত্তর দেওয়া হয়েছে";
+            qDiv.appendChild(answered);
+          };
+          optDiv.appendChild(btn);
+        });
+
+        qDiv.appendChild(optDiv);
+        qText.appendChild(qDiv);
+      }
+
+      if ((page + 1) * questionsPerPage >= quiz.length) {
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline";
+      } else {
+        nextBtn.style.display = "inline";
+        submitBtn.style.display = "none";
+      }
+    }
+
+    function handleNext() {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      page++;
+      showPage();
+    }
+
+    function showFinalResult() {
+      qText.innerHTML = '';
+      oBox.innerHTML = '';
+      nextBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      timerDiv.style.display = "none";
+
+      let score = 0;
+      let summary = "<h3>ফলাফল</h3><ul>";
+      quiz.forEach((q, i) => {
+        const userAns = userAnswers[i];
+        const correct = q.a;
+        const isCorrect = userAns === correct;
+        if (isCorrect) score++;
+        summary += `<li>${i + 1}. ${q.q}<br>
+          আপনার উত্তর: <span style="color:${isCorrect ? 'green' : 'red'}">${userAns || 'উত্তর দেননি'}</span><br>
+          সঠিক উত্তর: <strong>${correct}</strong>
+          </li><br>`;
+      });
+      summary += "</ul>";
+
+      let level = score >= 20 ? "Advanced"
+                : score >= 12 ? "Intermediate"
+                : "Basic";
+
+      result.innerHTML = `আপনার স্কোর: <strong>${score}/${quiz.length}</strong><br>লেভেল: <strong>${level}</strong><br><br>${summary}`;
+    }
+
+    nextBtn.onclick = handleNext;
+
+    submitBtn.onclick = () => {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      clearInterval(totalTimer);
+      showFinalResult();
+    };
+
+    showPage();
+  </script>
+</body>
+</html>
